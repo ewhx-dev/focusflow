@@ -8,6 +8,9 @@ FocusFlow brings a lightweight task list and a Pomodoro-style focus timer into o
 
 - Start and finish timed focus sessions, with an at-a-glance countdown.
 - Create, prioritize, complete, reopen, and remove tasks.
+- Browse dedicated task, focus-history, and settings screens from the sidebar.
+- Search and filter tasks; open task and session details in modal windows.
+- Set a default timer length, configure completion alerts, and use keyboard shortcuts.
 - Review recent sessions and see today's focus time.
 - Persist changes safely between restarts using an atomically replaced JSON file.
 - Use a responsive interface designed for desktop and mobile screens.
@@ -47,6 +50,13 @@ dotnet test FocusFlow.sln
 - `FocusFlow.Tests` exercises validation and focus/task lifecycle rules.
 
 The store serializes writes within one running process. Run one FocusFlow instance per data file; the JSON file is not a multi-process database.
+
+The dashboard uses hash-based navigation (`#overview`, `#tasks`, `#history`, and `#settings`), so each workspace screen can be bookmarked and browser back/forward navigation works as expected. Timer preferences are stored in this browser; task and session data remain in the local JSON workspace file.
+
+### Keyboard shortcuts
+
+- Press `G`, then `O`, `T`, `H`, or `S` to open Overview, Tasks, History, or Settings.
+- Press `Space` while the page is focused to start or finish the focus timer.
 
 ## License
 

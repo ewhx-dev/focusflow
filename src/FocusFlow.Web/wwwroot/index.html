@@ -18,9 +18,10 @@
       </a>
       <div class="workspace-label">WORKSPACE</div>
       <nav class="side-nav" aria-label="Main navigation">
-        <a class="nav-link active" href="#overview"><span class="nav-icon">◫</span> Overview</a>
-        <a class="nav-link" href="#tasks"><span class="nav-icon">☷</span> My tasks <span id="nav-task-count" class="nav-count">0</span></a>
-        <a class="nav-link" href="#history"><span class="nav-icon">◷</span> Focus history</a>
+        <a class="nav-link active" href="#overview" data-route="overview"><span class="nav-icon">◫</span> Overview</a>
+        <a class="nav-link" href="#tasks" data-route="tasks"><span class="nav-icon">☷</span> My tasks <span id="nav-task-count" class="nav-count">0</span></a>
+        <a class="nav-link" href="#history" data-route="history"><span class="nav-icon">◷</span> Focus history</a>
+        <a class="nav-link" href="#settings" data-route="settings"><span class="nav-icon">⚙</span> Settings</a>
       </nav>
       <div class="sidebar-bottom">
         <div class="privacy-card">
@@ -35,15 +36,16 @@
       </div>
     </aside>
 
-    <main class="main-content" id="overview">
+    <main class="main-content">
       <header class="topbar">
-        <div class="breadcrumbs"><span>Workspace</span><span class="crumb-separator">/</span><strong>Overview</strong></div>
+        <div class="breadcrumbs"><span>Workspace</span><span class="crumb-separator">/</span><strong id="current-page">Overview</strong></div>
         <div class="topbar-right">
           <span class="today-label" id="today-label"></span>
           <span class="status-pill"><span class="status-dot"></span> All changes saved</span>
         </div>
       </header>
 
+      <div class="page-view" data-page-view="overview">
       <section class="welcome-row">
         <div>
           <p class="eyebrow"><span class="eyebrow-line"></span> YOUR DAILY RESET</p>
@@ -54,21 +56,21 @@
       </section>
 
       <section class="stats-grid" aria-label="Your focus statistics">
-        <article class="stat-card">
+        <button class="stat-card stat-link" type="button" data-route="history">
           <div class="stat-heading"><span>FOCUS TIME</span><span class="stat-icon purple">◷</span></div>
           <div class="stat-value"><span id="focus-hours">0</span><small>h</small> <span id="focus-minutes">0</span><small>m</small></div>
           <div class="stat-foot"><span class="stat-dot purple-dot"></span> Today</div>
-        </article>
-        <article class="stat-card">
+        </button>
+        <button class="stat-card stat-link" type="button" data-route="tasks" data-task-filter="completed">
           <div class="stat-heading"><span>DONE TODAY</span><span class="stat-icon green">✓</span></div>
           <div class="stat-value"><span id="completed-count">0</span><small>tasks</small></div>
           <div class="stat-foot"><span class="stat-dot green-dot"></span> Great work today</div>
-        </article>
-        <article class="stat-card">
+        </button>
+        <button class="stat-card stat-link" type="button" data-route="tasks" data-task-filter="active">
           <div class="stat-heading"><span>IN PROGRESS</span><span class="stat-icon amber">↗</span></div>
           <div class="stat-value"><span id="remaining-count">0</span><small>tasks</small></div>
           <div class="stat-foot"><span class="stat-dot amber-dot"></span> Keep your momentum</div>
-        </article>
+        </button>
       </section>
 
       <section class="content-grid">
@@ -104,37 +106,102 @@
           </div>
         </article>
 
-        <article class="panel task-panel" id="tasks">
+        <article class="panel task-panel">
           <div class="panel-header">
             <div><p class="eyebrow">STAY ON TRACK</p><h2>Tasks <span class="heading-count" id="task-count">0</span></h2></div>
-            <button id="add-task-toggle" class="button button-quiet" type="button"><span>＋</span> Add task</button>
+            <button id="add-task-toggle" class="button button-quiet" type="button" data-route="tasks"><span>＋</span> Add task</button>
           </div>
-          <form id="task-form" class="task-form hidden">
-            <label class="sr-only" for="task-title">Task name</label>
-            <input id="task-title" name="title" type="text" maxlength="120" placeholder="What needs your attention?" required>
-            <div class="form-controls">
-              <label class="sr-only" for="task-priority">Priority</label>
-              <select id="task-priority" name="priority"><option value="medium">Medium priority</option><option value="high">High priority</option><option value="low">Low priority</option></select>
-              <label class="sr-only" for="task-estimate">Task estimate in minutes</label>
-              <input id="task-estimate" name="estimatedMinutes" type="number" min="5" max="180" value="25" aria-label="Task estimate in minutes">
-              <button class="button button-primary button-small" type="submit">Add task</button>
-              <button id="cancel-task" class="button button-quiet button-small" type="button">Cancel</button>
-            </div>
-            <p class="form-error hidden" id="form-error" role="alert"></p>
-          </form>
           <div class="task-list" id="task-list"><div class="loading-state">Getting your workspace ready…</div></div>
-          <div class="task-panel-footer"><span id="task-summary">Keep your list short and meaningful.</span><a href="#history">View focus history <span>↗</span></a></div>
+          <div class="task-panel-footer"><span id="task-summary">Keep your list short and meaningful.</span><a href="#tasks" data-route="tasks">View all tasks <span>↗</span></a></div>
         </article>
       </section>
 
-      <section class="history-section" id="history">
+      <section class="history-section">
         <div class="section-title"><div><p class="eyebrow">SMALL STEPS, BIG MOMENTUM</p><h2>Recent focus sessions</h2></div><span class="history-note">Your effort adds up.</span></div>
-        <div class="history-list" id="history-list"><div class="empty-history">Your completed sessions will show up here.</div></div>
+        <div class="history-list" id="recent-history-list"><div class="empty-history">Your completed sessions will show up here.</div></div>
+      </section>
+      </div>
+
+      <section class="page-view hidden" data-page-view="tasks">
+        <div class="page-heading">
+          <div><p class="eyebrow">YOUR WORKSPACE</p><h1>My <span>tasks.</span></h1><p class="welcome-copy">Plan the next small step and keep your focus moving.</p></div>
+          <button id="tasks-add-task" class="button button-primary" type="button"><span>＋</span> New task</button>
+        </div>
+        <div class="task-toolbar">
+          <label class="search-box"><span aria-hidden="true">⌕</span><input id="task-search" type="search" placeholder="Search tasks…" aria-label="Search tasks"></label>
+          <div class="filter-group" role="group" aria-label="Filter tasks">
+            <button class="filter-button active" type="button" data-task-filter="all" aria-pressed="true">All <span id="all-task-count">0</span></button>
+            <button class="filter-button" type="button" data-task-filter="active" aria-pressed="false">Active <span id="active-task-count">0</span></button>
+            <button class="filter-button" type="button" data-task-filter="completed" aria-pressed="false">Completed <span id="completed-task-count">0</span></button>
+          </div>
+        </div>
+        <form id="task-form" class="task-form hidden">
+          <div class="form-heading"><strong>Create a task</strong><span>Make it clear and doable.</span></div>
+          <label class="sr-only" for="task-title">Task name</label>
+          <input id="task-title" name="title" type="text" maxlength="120" placeholder="What needs your attention?" required>
+          <label class="sr-only" for="task-notes">Task notes (optional)</label>
+          <textarea id="task-notes" name="notes" maxlength="500" rows="2" placeholder="Add a note or next step (optional)"></textarea>
+          <div class="form-controls">
+            <label class="sr-only" for="task-priority">Priority</label>
+            <select id="task-priority" name="priority"><option value="medium">Medium priority</option><option value="high">High priority</option><option value="low">Low priority</option></select>
+            <label class="sr-only" for="task-estimate">Task estimate in minutes</label>
+            <input id="task-estimate" name="estimatedMinutes" type="number" min="5" max="180" value="25" aria-label="Task estimate in minutes">
+            <button class="button button-primary button-small" type="submit">Save task</button>
+            <button id="cancel-task" class="button button-quiet button-small" type="button">Cancel</button>
+          </div>
+          <p class="form-error hidden" id="form-error" role="alert"></p>
+        </form>
+        <div class="full-task-list" id="all-task-list"><div class="loading-state">Getting your tasks…</div></div>
+      </section>
+
+      <section class="page-view hidden" data-page-view="history">
+        <div class="page-heading">
+          <div><p class="eyebrow">YOUR MOMENTUM</p><h1>Focus <span>history.</span></h1><p class="welcome-copy">Every session is a step forward. Look how far you've come.</p></div>
+          <label class="history-filter-label" for="history-filter">Show
+            <select id="history-filter" class="duration-select"><option value="all">All time</option><option value="today">Today</option><option value="week">Last 7 days</option></select>
+          </label>
+        </div>
+        <div class="history-stats">
+          <article class="stat-card"><div class="stat-heading"><span>SESSIONS</span><span class="stat-icon purple">◷</span></div><div class="stat-value"><span id="history-session-count">0</span><small>sessions</small></div></article>
+          <article class="stat-card"><div class="stat-heading"><span>FOCUS TIME</span><span class="stat-icon green">◉</span></div><div class="stat-value"><span id="history-total-time">0</span><small>minutes</small></div></article>
+          <article class="stat-card"><div class="stat-heading"><span>LONGEST SESSION</span><span class="stat-icon amber">↗</span></div><div class="stat-value"><span id="history-longest">0</span><small>minutes</small></div></article>
+        </div>
+        <div class="history-page-list" id="full-history-list"><div class="empty-history">Your completed sessions will show up here.</div></div>
+      </section>
+
+      <section class="page-view hidden" data-page-view="settings">
+        <div class="page-heading">
+          <div><p class="eyebrow">MAKE IT YOURS</p><h1>Focus <span>settings.</span></h1><p class="welcome-copy">Small adjustments to make your workspace feel right.</p></div>
+        </div>
+        <div class="settings-grid">
+          <article class="panel settings-panel">
+            <div class="settings-section-title"><span class="settings-icon">◷</span><div><h2>Focus timer</h2><p>Choose how your sessions start.</p></div></div>
+            <label class="setting-row" for="settings-duration"><span><strong>Default session length</strong><small>Used whenever you start a new timer.</small></span><select id="settings-duration" class="duration-select"><option value="25">25 minutes</option><option value="50">50 minutes</option><option value="90">90 minutes</option></select></label>
+            <label class="setting-row" for="completion-alerts"><span><strong>Completion alerts</strong><small>Show a message when the timer reaches zero.</small></span><input id="completion-alerts" class="switch-input" type="checkbox" checked></label>
+          </article>
+          <article class="panel settings-panel">
+            <div class="settings-section-title"><span class="settings-icon">◈</span><div><h2>Your data</h2><p>FocusFlow is local-first by design.</p></div></div>
+            <div class="data-callout"><span class="status-dot"></span><p><strong>Stored on this device</strong><br>Tasks and sessions stay in your local workspace file. No account or cloud sync is used.</p></div>
+            <button id="reset-settings" class="button button-quiet settings-reset" type="button">Restore default settings</button>
+          </article>
+          <article class="panel settings-panel shortcuts-panel">
+            <div class="settings-section-title"><span class="settings-icon">⌘</span><div><h2>Quick shortcuts</h2><p>Move around without losing your flow.</p></div></div>
+            <div class="shortcut-row"><span>Go to overview</span><kbd>G</kbd><kbd>O</kbd></div>
+            <div class="shortcut-row"><span>Open tasks</span><kbd>G</kbd><kbd>T</kbd></div>
+            <div class="shortcut-row"><span>Open history</span><kbd>G</kbd><kbd>H</kbd></div>
+            <div class="shortcut-row"><span>Start or finish timer</span><kbd>Space</kbd></div>
+          </article>
+        </div>
       </section>
 
       <footer class="footer"><span>FocusFlow</span><span>Built for a little more focus, one day at a time.</span></footer>
     </main>
   </div>
+  <dialog id="details-dialog" class="details-dialog">
+    <div class="dialog-header"><div><p class="eyebrow" id="dialog-eyebrow">DETAILS</p><h2 id="dialog-title">Details</h2></div><button id="dialog-close" class="icon-button" type="button" aria-label="Close dialog">×</button></div>
+    <div id="dialog-content" class="dialog-content"></div>
+    <div class="dialog-actions"><button id="dialog-primary" class="button button-primary hidden" type="button">Continue</button></div>
+  </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
