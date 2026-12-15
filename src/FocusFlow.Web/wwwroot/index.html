@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10110f">
+  <meta name="description" content="A calm, local-first space for focused work.">
+  <title>FocusFlow — Make room for deep work</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="FocusFlow home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>focus<span class="brand-light">flow</span></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#overview"><span class="nav-icon">◫</span> Overview</a>
+        <a class="nav-link" href="#tasks"><span class="nav-icon">☷</span> My tasks <span id="nav-task-count" class="nav-count">0</span></a>
+        <a class="nav-link" href="#history"><span class="nav-icon">◷</span> Focus history</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy-card">
+          <span class="privacy-icon">◈</span>
+          <div><strong>Your space, your data</strong><p>Saved privately on this device.</p></div>
+        </div>
+        <div class="sidebar-user">
+          <div class="avatar">F</div>
+          <div class="user-copy"><strong>Focus space</strong><span>Personal workspace</span></div>
+          <span class="user-menu">···</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="overview">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>Workspace</span><span class="crumb-separator">/</span><strong>Overview</strong></div>
+        <div class="topbar-right">
+          <span class="today-label" id="today-label"></span>
+          <span class="status-pill"><span class="status-dot"></span> All changes saved</span>
+        </div>
+      </header>
+
+      <section class="welcome-row">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line"></span> YOUR DAILY RESET</p>
+          <h1>Make room for <span>deep work.</span></h1>
+          <p class="welcome-copy">A little progress, consistently, adds up to remarkable things.</p>
+        </div>
+        <div class="daily-streak"><span class="streak-icon">✳</span><div><strong id="streak-count">0</strong><span>sessions today</span></div></div>
+      </section>
+
+      <section class="stats-grid" aria-label="Your focus statistics">
+        <article class="stat-card">
+          <div class="stat-heading"><span>FOCUS TIME</span><span class="stat-icon purple">◷</span></div>
+          <div class="stat-value"><span id="focus-hours">0</span><small>h</small> <span id="focus-minutes">0</span><small>m</small></div>
+          <div class="stat-foot"><span class="stat-dot purple-dot"></span> Today</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-heading"><span>DONE TODAY</span><span class="stat-icon green">✓</span></div>
+          <div class="stat-value"><span id="completed-count">0</span><small>tasks</small></div>
+          <div class="stat-foot"><span class="stat-dot green-dot"></span> Great work today</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-heading"><span>IN PROGRESS</span><span class="stat-icon amber">↗</span></div>
+          <div class="stat-value"><span id="remaining-count">0</span><small>tasks</small></div>
+          <div class="stat-foot"><span class="stat-dot amber-dot"></span> Keep your momentum</div>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel focus-panel">
+          <div class="panel-header">
+            <div><p class="eyebrow">TIME TO FOCUS</p><h2>Your focus session</h2></div>
+            <button class="icon-button" id="timer-settings" type="button" aria-label="Select focus duration">···</button>
+          </div>
+          <div class="timer-area">
+            <div class="timer-ring" id="timer-ring">
+              <svg viewBox="0 0 220 220" aria-hidden="true">
+                <circle class="timer-track" cx="110" cy="110" r="96"></circle>
+                <circle class="timer-progress" id="timer-progress" cx="110" cy="110" r="96"></circle>
+              </svg>
+              <div class="timer-readout">
+                <span class="timer-caption" id="timer-caption">READY WHEN YOU ARE</span>
+                <strong id="timer-display">25:00</strong>
+                <span class="timer-subtitle" id="timer-subtitle">A little focus goes a long way</span>
+              </div>
+            </div>
+          </div>
+          <div class="timer-controls">
+            <label class="sr-only" for="session-task">Focus on a task</label>
+            <select id="session-task" class="task-select"><option value="">Focus without a task</option></select>
+            <div class="timer-buttons">
+              <label class="duration-select-label" for="session-duration">Duration</label>
+              <select id="session-duration" class="duration-select" aria-label="Session duration">
+                <option value="25">25 min</option><option value="50">50 min</option><option value="90">90 min</option>
+              </select>
+              <button id="timer-start" class="button button-primary" type="button"><span>▶</span> Start focus</button>
+              <button id="timer-stop" class="button button-stop hidden" type="button">Finish session</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel task-panel" id="tasks">
+          <div class="panel-header">
+            <div><p class="eyebrow">STAY ON TRACK</p><h2>Tasks <span class="heading-count" id="task-count">0</span></h2></div>
+            <button id="add-task-toggle" class="button button-quiet" type="button"><span>＋</span> Add task</button>
+          </div>
+          <form id="task-form" class="task-form hidden">
+            <label class="sr-only" for="task-title">Task name</label>
+            <input id="task-title" name="title" type="text" maxlength="120" placeholder="What needs your attention?" required>
+            <div class="form-controls">
+              <label class="sr-only" for="task-priority">Priority</label>
+              <select id="task-priority" name="priority"><option value="medium">Medium priority</option><option value="high">High priority</option><option value="low">Low priority</option></select>
+              <label class="sr-only" for="task-estimate">Task estimate in minutes</label>
+              <input id="task-estimate" name="estimatedMinutes" type="number" min="5" max="180" value="25" aria-label="Task estimate in minutes">
+              <button class="button button-primary button-small" type="submit">Add task</button>
+              <button id="cancel-task" class="button button-quiet button-small" type="button">Cancel</button>
+            </div>
+            <p class="form-error hidden" id="form-error" role="alert"></p>
+          </form>
+          <div class="task-list" id="task-list"><div class="loading-state">Getting your workspace ready…</div></div>
+          <div class="task-panel-footer"><span id="task-summary">Keep your list short and meaningful.</span><a href="#history">View focus history <span>↗</span></a></div>
+        </article>
+      </section>
+
+      <section class="history-section" id="history">
+        <div class="section-title"><div><p class="eyebrow">SMALL STEPS, BIG MOMENTUM</p><h2>Recent focus sessions</h2></div><span class="history-note">Your effort adds up.</span></div>
+        <div class="history-list" id="history-list"><div class="empty-history">Your completed sessions will show up here.</div></div>
+      </section>
+
+      <footer class="footer"><span>FocusFlow</span><span>Built for a little more focus, one day at a time.</span></footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

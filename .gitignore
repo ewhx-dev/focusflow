@@ -1,0 +1,16 @@
+## .NET
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+
+## Local workspace data
+workspace.json
+*.tmp
+
+## IDE and operating system
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
