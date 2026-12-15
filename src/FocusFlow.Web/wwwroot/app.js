@@ -31,6 +31,7 @@ const state = {
   defaultDuration: allowedDurations.includes(storedDuration) ? storedDuration : 25,
   completionAlerts: localStorage.getItem("focusflow.completionAlerts") !== "false",
   notifiedSessionId: null,
+  editingTaskId: null,
   dialogAction: null,
   toastTimer: null,
   shortcutPending: false,
@@ -39,11 +40,13 @@ const elements = Object.fromEntries([
   "today-label", "current-page", "streak-count", "focus-hours", "focus-minutes",
   "completed-count", "remaining-count", "task-count", "nav-task-count", "task-list",
   "task-summary", "task-form", "task-title", "task-notes", "task-priority", "task-estimate",
-  "form-error", "add-task-toggle", "tasks-add-task", "cancel-task", "all-task-list",
+  "task-form-title", "task-form-subtitle", "task-submit-button", "form-error",
+  "add-task-toggle", "tasks-add-task", "cancel-task", "all-task-list",
   "task-search", "all-task-count", "active-task-count", "completed-task-count",
   "session-task", "session-duration", "timer-display", "timer-caption", "timer-subtitle",
   "timer-progress", "timer-start", "timer-stop", "recent-history-list", "full-history-list",
   "history-filter", "history-session-count", "history-total-time", "history-longest",
+  "weekly-chart", "weekly-total", "weekly-caption",
   "settings-duration", "completion-alerts", "reset-settings", "details-dialog",
   "dialog-eyebrow", "dialog-title", "dialog-content", "dialog-close", "dialog-primary", "toast",
 ].map((id) => [id, document.getElementById(id)]));
@@ -207,6 +210,44 @@ function renderHistory() {
   elements["full-history-list"].innerHTML = visibleSessions.length
     ? visibleSessions.map(createSessionRow).join("")
     : empty;
+  renderWeeklyChart(now);
+}
+
+function renderWeeklyChart(now) {
+  const days = [];
+  for (let offset = 6; offset >= 0; offset -= 1) {
+    const date = new Date(now);
+    date.setHours(0, 0, 0, 0);
+    date.setDate(date.getDate() - offset);
+    days.push(date);
+  }
+
+  const totals = days.map((date) => state.sessions.reduce((total, session) => {
+    if (!session.endedAt) return total;
+    const endedAt = new Date(session.endedAt);
+    if (endedAt.toDateString() !== date.toDateString()) return total;
+    return total + Math.max(0, Math.round((endedAt - new Date(session.startedAt)) / 60000));
+  }, 0));
+  const weekTotal = totals.reduce((total, minutes) => total + minutes, 0);
+  const maxMinutes = Math.max(30, ...totals);
+  elements["weekly-total"].textContent = weekTotal;
+  elements["weekly-caption"].textContent = weekTotal
+    ? `${Math.round(weekTotal / 7)} minutes per day on average. Keep showing up.`
+    : "Complete a focus session and your weekly progress will appear here.";
+  elements["weekly-chart"].setAttribute(
+    "aria-label",
+    `Focus minutes in the last seven days: ${totals.map((minutes, index) => `${days[index].toLocaleDateString(undefined, { weekday: "long" })}, ${minutes} minutes`).join("; ")}`,
+  );
+  elements["weekly-chart"].innerHTML = days.map((date, index) => {
+    const height = totals[index] ? Math.max(5, (totals[index] / maxMinutes) * 100) : 2;
+    const isToday = date.toDateString() === now.toDateString();
+    const label = new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(date);
+    return `<div class="chart-day ${isToday ? "chart-today" : ""}" aria-label="${escapeHtml(label)}: ${totals[index]} minutes">
+      <span class="chart-value">${totals[index] ? `${totals[index]}m` : ""}</span>
+      <div class="chart-track"><div class="chart-bar" style="height:${height}%"></div></div>
+      <span class="chart-label">${escapeHtml(label)}</span>
+    </div>`;
+  }).join("");
 }
 
 function renderTimer() {
@@ -267,13 +308,27 @@ function setTaskFilter(filter) {
 function closeTaskForm() {
   elements["task-form"].reset();
   elements["task-estimate"].value = "25";
+  state.editingTaskId = null;
+  elements["task-form-title"].textContent = "Create a task";
+  elements["task-form-subtitle"].textContent = "Make it clear and doable.";
+  elements["task-submit-button"].textContent = "Save task";
   elements["task-form"].classList.add("hidden");
   elements["form-error"].classList.add("hidden");
 }
 
-function openTaskForm() {
+function openTaskForm(task = null) {
   navigateTo("tasks");
+  state.editingTaskId = task?.id ?? null;
+  elements["task-form-title"].textContent = task ? "Edit task" : "Create a task";
+  elements["task-form-subtitle"].textContent = task ? "Update the details and keep moving." : "Make it clear and doable.";
+  elements["task-submit-button"].textContent = task ? "Save changes" : "Save task";
   elements["task-form"].classList.remove("hidden");
+  if (task) {
+    elements["task-title"].value = task.title;
+    elements["task-notes"].value = task.notes || "";
+    elements["task-priority"].value = task.priority;
+    elements["task-estimate"].value = task.estimatedMinutes;
+  }
   elements["task-title"].focus();
 }
 
@@ -294,7 +349,8 @@ function openTaskDetails(taskId) {
   openDialog("TASK DETAILS", task.title, `
     <div class="detail-chips"><span class="priority-chip priority-${escapeHtml(task.priority)}">${escapeHtml(task.priority)} priority</span><span>${task.estimatedMinutes} min estimate</span></div>
     <p class="detail-label">NOTES</p><p class="detail-notes">${escapeHtml(task.notes || "No notes added yet.")}</p>
-    <p class="detail-meta">${task.completedAt ? "Completed" : "Added"} ${task.completedAt ? new Intl.DateTimeFormat(undefined, { dateStyle: "long" }).format(new Date(task.completedAt)) : created}</p>`,
+    <p class="detail-meta">${task.completedAt ? "Completed" : "Added"} ${task.completedAt ? new Intl.DateTimeFormat(undefined, { dateStyle: "long" }).format(new Date(task.completedAt)) : created}</p>
+    <button class="button button-quiet detail-edit-button" type="button" data-action="edit-task" data-id="${task.id}">Edit task details</button>`,
     task.completedAt ? "Reopen task" : "Focus on this task",
     async () => {
       if (task.completedAt) {
@@ -353,8 +409,9 @@ elements["task-form"].addEventListener("submit", async (event) => {
   event.preventDefault();
   elements["form-error"].classList.add("hidden");
   try {
-    await api.request("/tasks", {
-      method: "POST",
+    const editingTaskId = state.editingTaskId;
+    await api.request(editingTaskId ? `/tasks/${editingTaskId}` : "/tasks", {
+      method: editingTaskId ? "PUT" : "POST",
       body: JSON.stringify({
         title: elements["task-title"].value,
         notes: elements["task-notes"].value || null,
@@ -364,7 +421,7 @@ elements["task-form"].addEventListener("submit", async (event) => {
     });
     closeTaskForm();
     await refreshWorkspace();
-    showToast("Task added to your list.");
+    showToast(editingTaskId ? "Task updated." : "Task added to your list.");
   } catch (error) {
     elements["form-error"].textContent = error.message;
     elements["form-error"].classList.remove("hidden");
@@ -399,6 +456,15 @@ for (const container of [elements["task-list"], elements["all-task-list"]]) {
     }
   });
 }
+
+elements["dialog-content"].addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-action='edit-task']");
+  if (!button) return;
+  const task = state.tasks.find((item) => item.id === button.dataset.id);
+  if (!task) return;
+  elements["details-dialog"].close();
+  openTaskForm(task);
+});
 
 for (const container of [elements["recent-history-list"], elements["full-history-list"]]) {
   container.addEventListener("click", (event) => {

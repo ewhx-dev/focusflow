@@ -17,6 +17,32 @@ public sealed class WorkspaceService(IWorkspaceStore store, IClock clock)
             return (snapshot with { Tasks = [task, .. snapshot.Tasks] }, task);
         }, cancellationToken);
 
+    public Task<FocusTask> UpdateTaskAsync(
+        Guid taskId,
+        string title,
+        string? notes,
+        TaskPriority priority,
+        int estimatedMinutes,
+        CancellationToken cancellationToken = default) =>
+        store.UpdateAsync(snapshot =>
+        {
+            var taskIndex = snapshot.Tasks.FindIndex(task => task.Id == taskId);
+            if (taskIndex < 0)
+            {
+                throw new DomainException(DomainError.NotFound, "Task not found.");
+            }
+
+            if (snapshot.ActiveSession?.TaskId == taskId)
+            {
+                throw new DomainException(DomainError.Conflict, "Stop the active focus session before editing this task.");
+            }
+
+            var updatedTask = snapshot.Tasks[taskIndex].WithDetails(title, notes, priority, estimatedMinutes);
+            var tasks = new List<FocusTask>(snapshot.Tasks);
+            tasks[taskIndex] = updatedTask;
+            return (snapshot with { Tasks = tasks }, updatedTask);
+        }, cancellationToken);
+
     public Task<FocusTask> SetTaskCompletionAsync(
         Guid taskId,
         bool isComplete,

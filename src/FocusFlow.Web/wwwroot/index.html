@@ -136,7 +136,7 @@
           </div>
         </div>
         <form id="task-form" class="task-form hidden">
-          <div class="form-heading"><strong>Create a task</strong><span>Make it clear and doable.</span></div>
+          <div class="form-heading"><strong id="task-form-title">Create a task</strong><span id="task-form-subtitle">Make it clear and doable.</span></div>
           <label class="sr-only" for="task-title">Task name</label>
           <input id="task-title" name="title" type="text" maxlength="120" placeholder="What needs your attention?" required>
           <label class="sr-only" for="task-notes">Task notes (optional)</label>
@@ -146,7 +146,7 @@
             <select id="task-priority" name="priority"><option value="medium">Medium priority</option><option value="high">High priority</option><option value="low">Low priority</option></select>
             <label class="sr-only" for="task-estimate">Task estimate in minutes</label>
             <input id="task-estimate" name="estimatedMinutes" type="number" min="5" max="180" value="25" aria-label="Task estimate in minutes">
-            <button class="button button-primary button-small" type="submit">Save task</button>
+            <button id="task-submit-button" class="button button-primary button-small" type="submit">Save task</button>
             <button id="cancel-task" class="button button-quiet button-small" type="button">Cancel</button>
           </div>
           <p class="form-error hidden" id="form-error" role="alert"></p>
@@ -166,6 +166,11 @@
           <article class="stat-card"><div class="stat-heading"><span>FOCUS TIME</span><span class="stat-icon green">◉</span></div><div class="stat-value"><span id="history-total-time">0</span><small>minutes</small></div></article>
           <article class="stat-card"><div class="stat-heading"><span>LONGEST SESSION</span><span class="stat-icon amber">↗</span></div><div class="stat-value"><span id="history-longest">0</span><small>minutes</small></div></article>
         </div>
+        <article class="panel weekly-panel">
+          <div class="section-title"><div><p class="eyebrow">YOUR LAST 7 DAYS</p><h2>Weekly focus</h2></div><div class="weekly-total"><strong id="weekly-total">0</strong><span>minutes focused</span></div></div>
+          <div id="weekly-chart" class="weekly-chart" role="img" aria-label="Focus minutes for the last seven days"></div>
+          <p class="weekly-caption" id="weekly-caption">Your focus habit is taking shape.</p>
+        </article>
         <div class="history-page-list" id="full-history-list"><div class="empty-history">Your completed sessions will show up here.</div></div>
       </section>
 

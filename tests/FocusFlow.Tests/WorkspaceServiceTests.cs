@@ -31,6 +31,58 @@ public sealed class WorkspaceServiceTests
     }
 
     [Fact]
+    public async Task UpdateTask_ChangesDetailsWithoutChangingIdentityOrCompletion()
+    {
+        var (service, _, clock) = CreateService();
+        var original = await service.CreateTaskAsync("Draft", "First notes", TaskPriority.Low, 15);
+        await service.SetTaskCompletionAsync(original.Id, true);
+        clock.Advance(TimeSpan.FromMinutes(2));
+        var completedAt = (await service.GetAsync()).Tasks.Single().CompletedAt;
+
+        var updated = await service.UpdateTaskAsync(
+            original.Id,
+            "  Final draft  ",
+            "  Revised notes  ",
+            TaskPriority.High,
+            45);
+
+        Assert.Equal(original.Id, updated.Id);
+        Assert.Equal(original.CreatedAt, updated.CreatedAt);
+        Assert.Equal(completedAt, updated.CompletedAt);
+        Assert.Equal("Final draft", updated.Title);
+        Assert.Equal("Revised notes", updated.Notes);
+        Assert.Equal(TaskPriority.High, updated.Priority);
+        Assert.Equal(45, updated.EstimatedMinutes);
+    }
+
+    [Fact]
+    public async Task UpdateTask_RejectsEditingTaskWithActiveSession()
+    {
+        var (service, _, _) = CreateService();
+        var task = await service.CreateTaskAsync("Active task", null, TaskPriority.Medium, 25);
+        await service.StartSessionAsync(task.Id, 25);
+
+        var exception = await Assert.ThrowsAsync<DomainException>(
+            () => service.UpdateTaskAsync(task.Id, "Changed", null, TaskPriority.High, 30));
+
+        Assert.Equal(DomainError.Conflict, exception.Error);
+        Assert.Equal("Active task", Assert.Single((await service.GetAsync()).Tasks).Title);
+    }
+
+    [Fact]
+    public async Task UpdateTask_RejectsInvalidDetailsWithoutChangingSavedTask()
+    {
+        var (service, _, _) = CreateService();
+        var original = await service.CreateTaskAsync("Keep this title", null, TaskPriority.Low, 15);
+
+        var exception = await Assert.ThrowsAsync<DomainException>(
+            () => service.UpdateTaskAsync(original.Id, "Invalid replacement", null, TaskPriority.High, 181));
+
+        Assert.Equal(DomainError.Validation, exception.Error);
+        Assert.Equal(original, Assert.Single((await service.GetAsync()).Tasks));
+    }
+
+    [Fact]
     public async Task StartSession_RejectsCompletedTask()
     {
         var (service, _, clock) = CreateService();

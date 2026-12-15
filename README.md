@@ -9,7 +9,8 @@ FocusFlow brings a lightweight task list and a Pomodoro-style focus timer into o
 - Start and finish timed focus sessions, with an at-a-glance countdown.
 - Create, prioritize, complete, reopen, and remove tasks.
 - Browse dedicated task, focus-history, and settings screens from the sidebar.
-- Search and filter tasks; open task and session details in modal windows.
+- Search and filter tasks; create, edit, complete, and reopen tasks.
+- Open task and session details, and review a seven-day focus-time chart.
 - Set a default timer length, configure completion alerts, and use keyboard shortcuts.
 - Review recent sessions and see today's focus time.
 - Persist changes safely between restarts using an atomically replaced JSON file.

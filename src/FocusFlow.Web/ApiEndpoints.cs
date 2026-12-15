@@ -47,6 +47,19 @@ public static class ApiEndpoints
             return Results.Created($"/api/tasks/{task.Id}", task);
         });
 
+        api.MapPut("/tasks/{taskId:guid}", async (
+            Guid taskId,
+            UpdateTaskRequest request,
+            WorkspaceService service,
+            CancellationToken cancellationToken) =>
+            Results.Ok(await service.UpdateTaskAsync(
+                taskId,
+                request.Title,
+                request.Notes,
+                request.Priority,
+                request.EstimatedMinutes,
+                cancellationToken)));
+
         api.MapPatch("/tasks/{taskId:guid}/completion", async (
             Guid taskId,
             CompletionRequest request,
@@ -78,6 +91,12 @@ public static class ApiEndpoints
     }
 
     public sealed record CreateTaskRequest(
+        string Title,
+        string? Notes,
+        TaskPriority Priority,
+        int EstimatedMinutes);
+
+    public sealed record UpdateTaskRequest(
         string Title,
         string? Notes,
         TaskPriority Priority,

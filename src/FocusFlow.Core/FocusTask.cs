@@ -54,4 +54,16 @@ public sealed record FocusTask(
     }
 
     public FocusTask WithCompletion(DateTimeOffset? completedAt) => this with { CompletedAt = completedAt };
+
+    public FocusTask WithDetails(string title, string? notes, TaskPriority priority, int estimatedMinutes)
+    {
+        var updated = Create(title, notes, priority, estimatedMinutes, CreatedAt);
+        return this with
+        {
+            Title = updated.Title,
+            Notes = updated.Notes,
+            Priority = updated.Priority,
+            EstimatedMinutes = updated.EstimatedMinutes
+        };
+    }
 }
